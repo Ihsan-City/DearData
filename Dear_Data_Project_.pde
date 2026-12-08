@@ -23,15 +23,19 @@ String winner = "";
 
 void setup() {
   size(1680, 700);
+  //loads data into the code so it can be used for calculations
   data = loadStrings("Data used for Dear Data Sketch.txt");
 
+  //creating the music and sound effects
   raceMusic = new SoundFile(this, "race-music.mp3");
   correctSound = new SoundFile(this, "correct.mp3");
   wrongSound = new SoundFile(this, "wrong.mp3");
   finishSound = new SoundFile(this, "finish.mp3");
 
+  //creating the Fortnite game object
   Fortnite = new Game();
-
+  
+  //creating the Overwatch game object
   Overwatch = new Game();
   Overwatch.yPos= 50;
   Overwatch.maxTotal=1405;
@@ -39,6 +43,7 @@ void setup() {
   Overwatch.colour = color(232, 108, 7);
   Overwatch.gImage = loadImage("images2.png");
 
+  //creating the Pokemon Champions game object
   PokeChamp = new Game();
   PokeChamp.yPos= 100;
   PokeChamp.maxTotal=690;
@@ -46,13 +51,15 @@ void setup() {
   PokeChamp.colour = color(222, 227, 0);
   PokeChamp.gImage = loadImage("images3.jpeg");
 
+  //creating the Sonic Racing Crossworlds game object
   SonicRace = new Game();
   SonicRace.yPos= 150;
   SonicRace.maxTotal=1420;
   SonicRace.tokens = split(data[3], ',');
   SonicRace.colour = color(0, 9, 227);
   SonicRace.gImage = loadImage("images4.jpeg");
-
+  
+  //creating the Super SmashBros game object
   SmashBros= new Game();
   SmashBros.yPos= 200;
   SmashBros.maxTotal=1285;
@@ -62,9 +69,11 @@ void setup() {
 }
 
 void draw() {
+  //lowering the frame rate to 1 so that the data is added incremently when the race starts
   frameRate(1);
   background(128);
-
+  
+  //setting up the checkpoints to show the hours of playtime
   stroke(0);
   strokeWeight(2);
   fill(0);
@@ -78,6 +87,7 @@ void draw() {
     text(hour + "hour" + (hour ==1?"":"s"), x, 275);
   }
 
+  //drawing the games
   noStroke();
 
   Fortnite.drawGame();
@@ -85,16 +95,19 @@ void draw() {
   PokeChamp.drawGame();
   SonicRace.drawGame();
   SmashBros.drawGame();
-
+  
+  //moving the games only when the raace starts;
   if (Fortnite.isMoving) Fortnite.moveGame();
   if (Overwatch.isMoving) Overwatch.moveGame();
   if (PokeChamp.isMoving) PokeChamp.moveGame();
   if (SonicRace.isMoving) SonicRace.moveGame();
   if (SmashBros.isMoving) SmashBros.moveGame();
 
+  //drawing the instructions and prectictions
   drawInstructions();
   drawPrediction();
 
+  //activate the finishRace method when all the games stop moving
   if (raceStarted && !raceFinished) {
     if (!Fortnite.isMoving && !Overwatch.isMoving && !PokeChamp.isMoving && !SonicRace.isMoving && !SmashBros.isMoving) {
 
@@ -103,14 +116,17 @@ void draw() {
   }
 }
 
+//method for starting the game and music
 void startRace() {
   if (!raceStarted) {
     raceStarted= true;
     raceMusic.loop();
   }
 }
+
 void keyPressed() {
 
+  // if space is pressed, the race starts and all the games start moving
   if (!raceStarted && key == ' ') {
     startRace();
 
@@ -121,6 +137,7 @@ void keyPressed() {
     SmashBros.isMoving = true;
   }
 
+  //setting up the individual key presses that move each game depending on the key
   if (!raceStarted && (key == 'q' || key == 'Q')) {
     Fortnite.isMoving = true;
     startRace();
@@ -141,7 +158,8 @@ void keyPressed() {
     SmashBros.isMoving = true;
     startRace();
   }
-
+  
+  //allowing the user to make a prediction before the game starts
   if (!raceStarted) {
     if (key == '1') {
       prediction = "Fortnite";
@@ -166,11 +184,14 @@ void keyPressed() {
   }
 }
 
+
 void finishRace() {
+  //when the race finishes, stop the music
   if (!raceFinished) {
     raceFinished = true;
     raceMusic.stop();
     
+    //setting which game is the winner (the default is Fortnite which is the winner for this data set)
     float highestTotal = Fortnite.total;
     winner = "Fortnite";
     
@@ -194,10 +215,12 @@ void finishRace() {
       winner = "SmashBros";
     }
 
-    
+    //play the sound effect for when the game finishes
     finishSound.play();
     
+    
    
+   //checking if a prediction is made and playing either the correct sound effect if the prediction is correct or the incorrect sound effect if the prediction is wrong
     if (predictionMade) {
       
       delay(1000);
@@ -211,6 +234,7 @@ void finishRace() {
   }
 }
 
+//method for drawing the instructions
 void drawInstructions() {
   fill(255);
   textAlign(LEFT);
@@ -227,6 +251,7 @@ void drawInstructions() {
   text("Press T to start SmashBros", 50, 505);
 }
 
+//method for drawing how to make a prediction
 void drawPrediction() {
   fill(255);
   textAlign(LEFT);
